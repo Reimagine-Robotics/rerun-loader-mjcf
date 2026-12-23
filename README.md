@@ -1,7 +1,7 @@
 # rerun-loader-mjcf
 [![CI](https://github.com/Reimagine-Robotics/rerun-loader-mjcf/actions/workflows/ci.yml/badge.svg)](https://github.com/Reimagine-Robotics/rerun-loader-mjcf/actions/workflows/ci.yml)
 
-A [Rerun](https://rerun.io/) external data loader for MJCF (MuJoCo XML) files.
+A [Rerun](https://rerun.io/) loader for MJCF (MuJoCo XML) files.
 
 https://github.com/user-attachments/assets/a9f95ed6-1441-4ce0-bef8-c3fb1e720d56
 
@@ -17,6 +17,8 @@ https://github.com/user-attachments/assets/36aab5aa-134f-49a3-92d4-efb6b61e9354
 
 ## Installation
 
+Requires Python 3.11+, `mujoco-core` 4.1+, and `rerun-sdk` 0.47+.
+
 ```bash
 pip install rerun-loader-mjcf
 ```
@@ -24,6 +26,8 @@ pip install rerun-loader-mjcf
 ## Usage
 
 ### CLI
+
+Run `rerun-loader-mjcf` directly. Opening an MJCF file in Rerun uses its built-in importer instead.
 
 ```bash
 rerun-loader-mjcf robot.xml
@@ -40,6 +44,8 @@ Or run directly without installing:
 ```bash
 uvx rerun-loader-mjcf robot.xml
 ```
+
+By default, `--color-space srgb` passes material and geom RGB values through unchanged. Use `--color-space linear` to convert linear RGB to sRGB before logging.
 
 ### Python API
 
@@ -72,6 +78,7 @@ logger = rerun_loader_mjcf.MJCFLogger(
     entity_path_prefix="robot",  # Prefix for all entity paths
     opacity=0.5,                 # Transparency (0.0 to 1.0)
     log_collision=True,          # Log collision geometries (default: False)
+    color_space="srgb",          # Material and geom RGB: "srgb" (default) or "linear"
 )
 ```
 
@@ -112,6 +119,8 @@ logger.reset_body_color(body_id=5, opacity=0.5)
 For efficient batch recording of simulations, use `MJCFRecorder`:
 
 ```python
+import time
+
 import mujoco
 import rerun as rr
 import rerun_loader_mjcf
@@ -129,19 +138,23 @@ logger.log_model()
 with rerun_loader_mjcf.MJCFRecorder(logger) as recorder:
     while data.time < 5.0:
         mujoco.mj_step(model, data)
+        mujoco.mj_kinematics(model, data)
         recorder.record(data)
 
 # With explicit sequence index
 with rerun_loader_mjcf.MJCFRecorder(logger, timeline_name="frame") as recorder:
     for i in range(1000):
         mujoco.mj_step(model, data)
+        mujoco.mj_kinematics(model, data)
         recorder.record(data, sequence=i)
 
 # With explicit timestamp
-with rerun_loader_mjcf.MJCFRecorder(logger, timeline_name="sim_time") as recorder:
-    while data.time < 5.0:
+epoch = time.time() - data.time
+with rerun_loader_mjcf.MJCFRecorder(logger, timeline_name="timestamp") as recorder:
+    for _ in range(1000):
         mujoco.mj_step(model, data)
-        recorder.record(data, timestamp=data.time)
+        mujoco.mj_kinematics(model, data)
+        recorder.record(data, timestamp=epoch + data.time)
 ```
 
 ## Lint
