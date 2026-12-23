@@ -1,9 +1,9 @@
 [project]
 name            = "rerun-loader-mjcf"
 version         = "1.0.1"
-description     = "A Rerun data loader for MJCF (MuJoCo XML) files"
+description     = "Log compiled MuJoCo models and trajectories to Rerun"
 readme          = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 
 authors = [{ name = "Jafar Uruc", email = "jafar@reimaginerobotics.ai" }]
 license = { file = "LICENSE" }
@@ -11,14 +11,17 @@ classifiers = [
   "Development Status :: 4 - Beta",
   "Intended Audience :: Developers",
   "Programming Language :: Python :: 3",
-  "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
   "Topic :: Software Development :: Libraries :: Python Modules",
 ]
 
-dependencies = ["mujoco>=3.3.0", "numpy>=2", "rerun-sdk>=0.29"]
+dependencies = [
+  "mujoco-core>=4.1",
+  "numpy>=2",
+  "rerun-sdk>=0.47.0",
+]
 
 [project.urls]
 Homepage   = "https://github.com/reimagine-Robotics/rerun-loader-mjcf"
@@ -26,7 +29,9 @@ Repository = "https://github.com/reimagine-Robotics/rerun-loader-mjcf"
 Issues     = "https://github.com/reimagine-Robotics/rerun-loader-mjcf/issues"
 
 [dependency-groups]
-dev = ["pre-commit>=4.2.0", "pytest>=8.4.1"]
+dev = [
+    "pre-commit>=4.2.0",
+]
 
 [project.scripts]
 rerun-loader-mjcf = "rerun_loader_mjcf:main"
